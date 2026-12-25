@@ -84,6 +84,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className={`${sans.variable} ${serif.variable} ${script.variable} ${mono.variable}`}
     >
+      <meta
+        name="google-site-verification"
+        content="bte0FkNLlVkxzIzjv5mfp1HaHmYuAEMdhsx4oWxFGrU"
+      />
       <body className="font-sans antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
