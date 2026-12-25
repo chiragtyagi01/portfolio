@@ -1,0 +1,170 @@
+---
+title: "Building StudyBuddy: Architecture Notes for a MERN Ed-Tech App"
+excerpt: "How I designed MongoDB schemas, OTP + role-based JWT authentication, Cloudinary video pipelines, Redux Toolkit state, and HMAC-verified Razorpay checkout flows across a full-stack MERN Ed-Tech platform."
+date: "2026-11-18"
+tags: ["MERN", "Architecture", "Payments", "MongoDB", "Cloudinary"]
+---
+
+## Why I Built StudyBuddy
+
+When independent instructors want to launch an online course, they usually end up duct-taping together a video host, an auth provider, a payment link, and a spreadsheet to track students. **StudyBuddy** brings both sides of an Ed-Tech platform—course authoring for instructors and interactive consumption for students—into one cohesive full-stack MERN application.
+
+While designing StudyBuddy, I studied how production-style MERN Ed-Tech architectures (like the open-source **StudyNotion** blueprint) separate concerns across media storage, transactional emails, role-based access, and payment verification—then implemented those patterns end to end.
+
+---
+
+## High-Level System Architecture
+
+StudyBuddy follows a decoupled client-server REST architecture where the React SPA communicates with a stateless Express API, while heavy workloads (video transcoding, payments, and transactional emails) are offloaded to dedicated third-party services.
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│                Client (React + Tailwind CSS)             │
+│   Redux Toolkit Slices: auth | profile | cart | course   │
+└────────────────────────────┬─────────────────────────────┘
+                             │ REST API (Axios + Cookies)
+┌────────────────────────────▼─────────────────────────────┐
+│             Server (Node.js + Express.js)                │
+│  Middleware: auth -> isStudent / isInstructor / isAdmin  │
+└───┬────────────────┬─────────────────┬──────────────┬────┘
+    │                │                 │              │
+    ▼                ▼                 ▼              ▼
+MongoDB Atlas    Cloudinary         Razorpay      Nodemailer
+ (Mongoose)    (Video & Images)   (Checkout API)  (OTP & Mail)
+```
+
+- **Frontend:** React.js, Tailwind CSS, Redux Toolkit, React Router, and Chart.js (for instructor revenue and enrollment insights).
+- **Backend:** Node.js, Express.js, Mongoose, `bcryptjs`, `jsonwebtoken`, and `express-fileupload`.
+- **Infrastructure:** MongoDB Atlas for persistence, Cloudinary for media CDN delivery, Razorpay for INR checkout, and Nodemailer for OTPs and enrollment confirmations.
+
+---
+
+## Data Modeling in MongoDB
+
+A common mistake in NoSQL Ed-Tech apps is dumping an entire course—sections, lectures, reviews, and enrolled student details—into one giant nested document. That quickly runs into update contention and bloated catalog responses.
+
+Instead, StudyBuddy uses a **normalized reference hierarchy** across Mongoose models:
+
+```text
+Category ──< Course ──< Section ──< SubSection (videoUrl, duration)
+               │
+               ├──< RatingAndReview
+               └──< User (studentsEnrolled) ──> CourseProgress
+```
+
+### Core Collections
+
+- **`User` & `Profile`:** Core identity fields (`firstName`, `lastName`, `email`, `password`, `accountType`) live in `User`, while optional details (`gender`, `dateOfBirth`, `about`, `contactNumber`) live in a referenced `Profile` document. This keeps auth queries fast and lightweight.
+- **`Course` → `Section` → `SubSection`:** Breaking courses into a three-level tree lets instructors reorder, edit, or delete a single lecture without rewriting the parent course document. Course descriptions and notes support Markdown formatting for clean rendering.
+- **`OTP`:** Stores 6-digit verification codes tied to an email address with a MongoDB **TTL (Time-To-Live) index** (`expires: 300`) so expired codes self-delete automatically without a cron job.
+- **`CourseProgress`:** Tracks an array of `completedVideos` (referencing `SubSection` IDs) per `(userId, courseId)` pair to calculate accurate completion percentages on the student dashboard.
+
+---
+
+## Authentication & Role-Based Access Control (RBAC)
+
+StudyBuddy supports distinct workflows for **Students**, **Instructors**, and **Admins** using an OTP-verified signup flow and stateless JWT sessions.
+
+### Signup & Login Flow
+
+1. **OTP Generation:** Before creating an account, `/api/v1/auth/sendotp` checks for duplicate emails, generates a 6-digit OTP, saves it to the `OTP` collection, and dispatches an email via a Mongoose `pre("save")` hook using Nodemailer.
+2. **Account Creation:** On signup, the server verifies the latest OTP for that email, hashes the password with `bcrypt` (salt rounds = `10`), creates a blank `Profile` document, and generates a default avatar.
+3. **JWT Session:** On login, credentials are verified via `bcrypt.compare`, and a signed JWT containing `{ id, email, accountType }` is issued in an `HttpOnly` cookie (with `Authorization: Bearer <token>` header fallback).
+
+### Composable Role Middleware
+
+Instead of duplicating permission checks inside every controller, routes chain small, single-responsibility middleware functions:
+
+```js
+// middleware/auth.js
+export const isInstructor = (req, res, next) => {
+  if (req.user?.accountType !== "Instructor") {
+    return res.status(403).json({
+      success: false,
+      message: "Access restricted to Instructor accounts.",
+    });
+  }
+  next();
+};
+
+// routes/course.js
+router.post("/createCourse", auth, isInstructor, createCourse);
+router.post("/addSubSection", auth, isInstructor, createSubSection);
+```
+
+---
+
+## Media Pipeline with Cloudinary
+
+Storing raw course thumbnails and MP4 lectures inside MongoDB (16 MB BSON limit) or on local server disk breaks immediately on stateless platforms like Render or Railway where the filesystem resets on every deploy.
+
+### How Uploads Work
+
+1. `express-fileupload` parses incoming multipart requests using temporary files (`useTempFiles: true`) so large lecture videos don't exhaust Node.js RAM.
+2. A reusable Cloudinary helper uploads the file with `resource_type: "auto"`, allowing the same utility to handle both course thumbnails and lecture videos.
+3. Cloudinary returns a CDN-backed `secure_url` and video `duration`, which are the only fields persisted in the `SubSection` document.
+
+```js
+export const uploadToCloudinary = async (file, folder, quality) => {
+  const options = { folder, resource_type: "auto" };
+  if (quality) options.quality = quality;
+  return cloudinary.uploader.upload(file.tempFilePath, options);
+};
+```
+
+---
+
+## Tamper-Proof Razorpay Checkout Flow
+
+Handling multi-course cart checkouts requires strict separation between **payment initiation** and **enrollment**. Client callbacks can always be spoofed, so StudyBuddy never trusts a "payment succeeded" flag from the browser.
+
+### Two-Step Server Verification
+
+1. **Create Order (`/capturePayment`):** The frontend sends only an array of `courseIds`—never prices. The backend fetches each course from MongoDB, verifies the student isn't already enrolled, calculates `totalAmount` on the server, and creates a Razorpay Order.
+2. **Verify Signature (`/verifyPayment`):** After the student completes checkout in the Razorpay modal, the frontend forwards `razorpay_order_id`, `razorpay_payment_id`, and `razorpay_signature`. The server recomputes the HMAC-SHA256 signature using `RAZORPAY_SECRET`:
+
+```js
+import crypto from "crypto";
+
+const body = `${razorpay_order_id}\vert{}${razorpay_payment_id}`;
+const expectedSignature = crypto
+  .createHmac("sha256", process.env.RAZORPAY_SECRET)
+  .update(body)
+  .digest("hex");
+
+if (expectedSignature !== razorpay_signature) {
+  return res.status(400).json({ success: false, message: "Invalid payment signature" });
+}
+```
+
+3. **Atomic Enrollment & Confirmation:** Only after the signature matches does the server push the student into `Course.studentsEnrolled`, initialize a `CourseProgress` document, append the courses to `User.courses`, and trigger a Nodemailer enrollment email.
+
+---
+
+## Frontend State & User Workflows
+
+To avoid prop-drilling across multi-step forms and nested video players, client state is split into focused **Redux Toolkit** slices:
+
+- **`authSlice` & `profileSlice`:** Persist login tokens, active user role, and profile state across reloads.
+- **`cartSlice`:** Manages multi-course wishlist/cart items, running totals, and `localStorage` sync before checkout.
+- **`courseSlice`:** Powers the **3-step Instructor Course Builder** (*Course Information → Curriculum Sections & Lectures → Draft/Publish*).
+- **`viewCourseSlice`:** Drives the student video player sidebar, tracking total lectures, active subsection, and real-time progress bar updates.
+
+On the instructor side, a dedicated **Analytics Dashboard** aggregates total students and revenue per course and visualizes them with **Chart.js** doughnut charts.
+
+---
+
+## Edge Cases & What I'd Improve Next
+
+Building the happy path is straightforward; the real engineering lessons came from handling failures cleanly:
+
+- **Duplicate Enrollments:** Checking `studentsEnrolled` before order creation prevents users from paying twice for a course they already own.
+- **Slow Video Uploads:** Large lecture uploads need clear client loading states, file-type validation before upload, and rollback handling if a database write fails after Cloudinary succeeds.
+- **Next Iterations:**
+  - **Razorpay Webhooks:** Add a server-to-server webhook listener as a safety net in case a user closes the browser tab right after UPI/card deduction before `/verifyPayment` fires.
+  - **Signed Video URLs:** Protect paid lectures with expiring Cloudinary signed URLs so raw video links cannot be shared publicly.
+  - **Catalog Caching:** Cache category and top-selling course queries with Redis to reduce repeated MongoDB aggregations.
+
+## Key Takeaway
+
+Designing reliable error states around slow video uploads, RBAC boundaries, and cryptographic payment verification taught me far more about production backend engineering than building the CRUD happy path alone.
