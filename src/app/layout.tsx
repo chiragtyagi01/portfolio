@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Serif, Plus_Jakarta_Sans, Caveat, JetBrains_Mono } from "next/font/google";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { siteConfig } from "@/data/site";
+// @ts-expect-error Next.js handles CSS imports through its bundler.
 import "./globals.css";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans" });
@@ -50,11 +51,11 @@ export const metadata: Metadata = {
     description: shareDescription,
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-card.jpg",
         width: 1200,
         height: 630,
         alt: `${siteConfig.name} — Full-Stack Developer Portfolio`,
-        type: "image/png",
+        type: "image/jpeg",
       },
     ],
   },
@@ -65,7 +66,7 @@ export const metadata: Metadata = {
     creator: "@I_am_Chirag28",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-card.jpg",
         alt: `${siteConfig.name} — Full-Stack Developer Portfolio`,
       },
     ],
