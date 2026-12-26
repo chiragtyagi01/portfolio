@@ -169,7 +169,7 @@ export async function getUnifiedBlogPosts(): Promise<UnifiedPost[]> {
     return {
       ...p,
       source: "local",
-      coverImage: `././images/blog/studybuddy.png`,
+      coverImage: `/images/blog/studybuddy.png`,
       insights: [
         "Role-based JWT auth separating instructor & student flows",
         "Cloudinary media uploads paired with Razorpay verification",

@@ -5,8 +5,20 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
-import { TimezoneCard } from "@/components/home/TimezoneCard";
+// import { TimezoneCard } from "@/components/home/TimezoneCard";
 import { ComponentErrorBoundary } from "@/components/ui/ComponentErrorBoundary";
+
+import dynamic from "next/dynamic";
+
+const TimezoneCard = dynamic(
+  () => import("@/components/home/TimezoneCard").then((m) => m.TimezoneCard),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="rounded-3xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-twilight-card/60 min-h-[370px] animate-pulse" />
+    ),
+  },
+);
 
 const stackLayers = [
   { id: "05", label: "SCALING", side: "right", color: "from-twilight-cyan/30 to-sky-500/20" },
