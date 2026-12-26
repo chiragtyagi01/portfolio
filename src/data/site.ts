@@ -19,6 +19,8 @@ export const siteConfig = {
     linkedinHandle: "ichiragtyagi",
     x: "https://x.com/I_am_Chirag28",
     xHandle: "I_am_Chirag28",
+    leetcode: "https://leetcode.com/u/hi_chirag/",
+    leetcodeHandle: "hi_chirag",
     chess: "https://www.chess.com/member/iChiragTyagi",
     chessHandle: "iChiragTyagi",
     hashnode: "https://chiragtyagi.hashnode.dev",
@@ -53,15 +55,18 @@ export const siteConfig = {
   achievements: [
     {
       title: "200+ DSA Problems Solved in Java",
-      detail: "Solved across LeetCode and GeeksforGeeks, strengthening algorithmic thinking and time/space optimization.",
+      detail:
+        "Solved across LeetCode and GeeksforGeeks, strengthening algorithmic thinking and time/space optimization.",
     },
     {
       title: "Web Development Bootcamp — CodeHelp",
-      detail: "Completed comprehensive full-stack training covering React, Node.js, Express, MongoDB, and responsive UI design.",
+      detail:
+        "Completed comprehensive full-stack training covering React, Node.js, Express, MongoDB, and responsive UI design.",
     },
     {
       title: "Backend REST APIs with Node.js — Udemy",
-      detail: "Certified in building secure, modular, and scalable RESTful backend services using Node.js and Express.",
+      detail:
+        "Certified in building secure, modular, and scalable RESTful backend services using Node.js and Express.",
     },
   ],
   csFoundations: [

@@ -119,6 +119,8 @@ const jsonLd = {
         siteConfig.socials.github,
         siteConfig.socials.linkedin,
         siteConfig.socials.x,
+        siteConfig.socials.leetcode,
+        siteConfig.socials.chess,
         siteConfig.socials.hashnode,
       ],
     },
