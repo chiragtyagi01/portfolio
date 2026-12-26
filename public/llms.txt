@@ -1,0 +1,104 @@
+# Chirag Tyagi
+
+
+
+> Full-Stack Developer based in Greater Noida, India (IST / UTC+5:30), specializing in Next.js, TypeScript, React, Node.js, Java, and the MERN/Supabase stack. B.Tech Computer Science (2022–2026) and open to full-stack startup roles.
+
+
+
+This file provides structured context about Chirag Tyagi's portfolio, engineering projects, technical skills, writing, and contact links for AI assistants, search engines, and developer tools.
+
+
+
+## Core Pages
+
+
+
+- [Home](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2F): Portfolio overview, live timezone overlap widget, featured builds, tech stack arsenal, and latest blog posts.
+
+- [About](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fabout): Engineering background, education timeline, achievements, interactive photo gallery, and hobbies (ListenBrainz music widget, Chess.com stats, cinema picks).
+
+- [Projects](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fprojects): Full catalog of full-stack case studies with architecture breakdowns, live demos, and GitHub repositories.
+
+- [Work \& Credentials](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fwork): Technical capabilities, core computer science foundations, certifications, and downloadable resume.
+
+- [Blog](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fblog): Engineering articles synced live from Hashnode (Crackcode) on React, Next.js, Razorpay, Firebase, and MERN architecture.
+
+- [Contact](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fcontact): Direct postcard contact form and social links.
+
+- [Resume (PDF)](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2FChiragTyagiCV.pdf): Downloadable curriculum vitae.
+
+
+
+## Featured Projects
+
+
+
+- [Lending Diary](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fprojects%2Flending-diary): Full-stack personal finance dashboard built with Next.js App Router, TypeScript, Tailwind CSS, and Supabase (PostgreSQL + SSR Auth & Google OAuth) for tracking loans, interest, portfolio splits, and 6-month EMI projections with infinite scrolling. Live: https://lending-diary.vercel.app | GitHub: https://github.com/chiragtyagi01/lending-diary
+
+- [StudyBuddy](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fprojects%2Fstudybuddy): Full-stack MERN Ed-Tech platform (React.js, Node.js, Express.js, MongoDB, Tailwind CSS, JWT, Cloudinary, Razorpay) enabling instructor course authoring, media streaming, and verified student enrollment.
+
+- [Expense Tracker App](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fprojects%2Fexpense-tracker): Full-stack personal expense dashboard built with React.js, Tailwind CSS, Firebase Authentication, Chart.js, and React Router for real-time spending analytics.
+
+- [MovieFlix](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fprojects%2Fmovieflix): Responsive movie discovery app powered by React.js, Tailwind CSS, TMDb API, and Firebase Authentication with live search, cast profiles, trailers, and saved favorites.
+
+
+
+## Technical Skills
+
+
+
+- **Languages:** Java, TypeScript, JavaScript, HTML, CSS, SQL
+
+- **Frontend:** Next.js (App Router), React.js, Tailwind CSS, Framer Motion, Chart.js
+
+- **Backend & Databases:** Node.js, Express.js, Supabase (PostgreSQL & Auth), MongoDB, MySQL, Firebase
+
+- **Tools & Services:** Git, GitHub, Vercel, Postman, JWT, Cloudinary, Razorpay
+
+- **CS Core:** Data Structures & Algorithms (200+ problems solved in Java on LeetCode & GeeksforGeeks), Object-Oriented Programming (OOPS), Computer Networks (CN), Operating Systems (OS), DBMS
+
+
+
+## Education & Achievements
+
+
+
+- **B.Tech in Computer Science** — Roorkee Institute of Technology, Roorkee (2022–2026) | 7.53 CGPA
+
+- **200+ DSA Problems Solved** in Java across LeetCode and GeeksforGeeks
+
+- **Certifications:** Web Development Bootcamp (CodeHelp), Backend REST APIs with Node.js (Udemy)
+
+
+
+## Contact & Socials
+
+
+
+- **Email:** chiragtyagiofficial@gmail.com
+
+- **GitHub:** https://github.com/chiragtyagi01
+
+- **LinkedIn:** https://www.linkedin.com/in/ichiragtyagi/
+
+- **X (Twitter):** https://x.com/I_am_Chirag28
+
+- **LeetCode:** https://leetcode.com/u/hi_chirag/
+
+- **Hashnode Blog (Crackcode):** https://chiragtyagi.hashnode.dev
+
+- **Chess.com:** https://www.chess.com/member/iChiragTyagi
+
+
+
+## Optional
+
+
+
+- [Privacy Policy](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fprivacy-policy): Privacy practices and contact details.
+
+- [Terms of Service](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fterms-of-service): Terms governing use of this portfolio.
+
+- [Sitemap](https://www.google.com/search?q=https%3A%2F%2Fchiragtyagi.vercel.app%2Fsitemap.xml): XML sitemap of all public routes.
+
